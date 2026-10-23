@@ -1,6 +1,7 @@
 #include "hook.h"
 #include "d2d.h"
 #include "globals.h"
+#include "key_logger.h" // 新增头文件
 #include "settings.h"
 #include "tray_menu.h"
 #include "utils.h"
@@ -95,7 +96,12 @@ DWORD WINAPI HookThreadProc(LPVOID)
 
 void CastMouseButton(const wchar_t *label, POINT pt)
 {
-    if (!::KeycastConfig.showMouse || ShouldIgnoreMouseCast(pt))
+    if (ShouldIgnoreMouseCast(pt))
+    {
+        return;
+    }
+    LogKeyEvent(label); // 独立于 showMouse 开关，始终记录
+    if (!::KeycastConfig.showMouse)
     {
         return;
     }
@@ -327,10 +333,21 @@ void HandleKeyDown(const KBDLLHOOKSTRUCT *s)
             curKeyStr = curKeyStr.substr(1, curKeyStr.size() - 2);
         }
         modifierList.push_back(curKeyStr);
+        std::wstring curResKeyStr;
+        for (const auto &key : modifierList)
+        {
+            if (!curResKeyStr.empty())
+            {
+                curResKeyStr += L"-";
+            }
+            curResKeyStr += key;
+        }
+        LogKeyEvent(L"<" + curResKeyStr + L">");
         AppendStroke(std::move(modifierList));
         return;
     }
     auto curKeyStr = KeyCastMap().at(vkeyCode);
+    LogKeyEvent(curKeyStr);
     if (curKeyStr.size() > 1 && curKeyStr.front() == L'<' && curKeyStr.back() == L'>')
     {
         curKeyStr = curKeyStr.substr(1, curKeyStr.size() - 2);
@@ -345,6 +362,7 @@ void HandleModifierKeyDown(DWORD vkcode)
         return;
     }
     SetOneModifier(vkcode);
+    LogKeyEvent(KeyCastMap().at(vkcode));
     std::vector<std::wstring> keys;
     for (DWORD code : {DWORD(VK_LCONTROL), DWORD(VK_RCONTROL), DWORD(VK_LSHIFT), DWORD(VK_RSHIFT), DWORD(VK_LMENU), DWORD(VK_RMENU), DWORD(VK_LWIN), DWORD(VK_RWIN)})
     {
