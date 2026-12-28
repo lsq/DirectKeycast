@@ -1,6 +1,6 @@
 // src/key_logger.cpp
 #include "key_logger.h"
-#include "config.h"  // for GetLogDirectory()
+#include "config.h"  // for GetLogFilePath()
 #include "globals.h" // for KeycastConfig.logToExeDir
 #include <chrono>
 #include <filesystem>
@@ -10,7 +10,7 @@
 
 namespace
 {
-std::wofstream g_logFile;
+std::ofstream g_logFile;
 std::mutex g_logMutex;
 std::filesystem::path g_currentLogPath;
 int g_pendingWrites = 0;
@@ -19,12 +19,34 @@ std::chrono::steady_clock::time_point g_lastFlush = std::chrono::steady_clock::n
 constexpr int kFlushEveryNWrites = 20;                   // flush after N buffered events
 constexpr auto kFlushInterval = std::chrono::seconds(3); // or after this much time elapses
 
+std::string ToUtf8(const std::wstring &text)
+{
+    if (text.empty())
+    {
+        return {};
+    }
+    const int size = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
+    if (size <= 0)
+    {
+        return {};
+    }
+    std::string out(static_cast<size_t>(size), '\0');
+    if (WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), out.data(), size, nullptr, nullptr) <= 0)
+    {
+        return {};
+    }
+    return out;
+}
+
 void FlushIfDue_Locked()
 {
     const auto now = std::chrono::steady_clock::now();
     if (g_pendingWrites >= kFlushEveryNWrites || (now - g_lastFlush) >= kFlushInterval)
     {
-        g_logFile.flush();
+        if (g_logFile.is_open())
+        {
+            g_logFile.flush();
+        }
         g_pendingWrites = 0;
         g_lastFlush = now;
     }
@@ -52,6 +74,9 @@ void OpenLogFile_Locked()
         g_logFile.close();
     }
     g_currentLogPath = path;
+    g_pendingWrites = 0;
+    g_lastFlush = std::chrono::steady_clock::now();
+    g_logFile.clear();
     // Use a decently sized stream buffer so writes coalesce in memory before hitting disk.
     g_logFile.open(path, std::ios::app);
 }
@@ -70,6 +95,18 @@ void ShutdownKeyLogger()
     {
         g_logFile.flush();
         g_logFile.close();
+    }
+    g_pendingWrites = 0;
+}
+
+void FlushKeyLoggerIfDue()
+{
+    std::lock_guard<std::mutex> lock(g_logMutex);
+    if (g_logFile.is_open() && g_pendingWrites > 0 && (std::chrono::steady_clock::now() - g_lastFlush) >= kFlushInterval)
+    {
+        g_logFile.flush();
+        g_pendingWrites = 0;
+        g_lastFlush = std::chrono::steady_clock::now();
     }
 }
 
@@ -91,7 +128,11 @@ void LogKeyEvent(const std::wstring &text)
     {
         return;
     }
-    g_logFile << L"[" << Timestamp() << L"] " << text << L"\n";
+    const std::string line = ToUtf8(L"[" + Timestamp() + L"] " + text + L"\n");
+    if (!line.empty())
+    {
+        g_logFile.write(line.data(), static_cast<std::streamsize>(line.size()));
+    }
     ++g_pendingWrites;
     FlushIfDue_Locked();
 }

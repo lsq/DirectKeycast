@@ -2,6 +2,7 @@
 #include "d2d.h"
 #include "globals.h"
 #include "hook.h"
+#include "key_logger.h"
 #include "settings.h"
 #include "theme.h"
 #include "tray_menu.h"
@@ -400,6 +401,7 @@ void ApplyConfigToRuntime()
     RefreshTrayMenuTheme();
     RefreshSettingsWindow();
     UpdateMouseRawInput();
+    ReopenKeyLoggerIfPathChanged();
 }
 
 const std::vector<std::wstring> &GetSystemFontFamilies()

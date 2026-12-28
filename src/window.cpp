@@ -3,6 +3,7 @@
 #include "d2d.h"
 #include "globals.h"
 #include "hook.h"
+#include "key_logger.h"
 #include "resource.h"
 #include "settings.h"
 #include "theme.h"
@@ -149,6 +150,7 @@ LRESULT CALLBACK OverlayWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM l
 
     case WM_TIMER:
         if (wParam == OVERLAY_ANIMATION_TIMER) TickOverlayAnimation(hwnd, GetTickCount64());
+        if (wParam == KEY_LOGGER_FLUSH_TIMER) FlushKeyLoggerIfDue();
         return 0;
 
     case WM_DPICHANGED: {

@@ -68,5 +68,7 @@ inline constexpr UINT WM_APP_HIDE_TRAY_MENU = WM_APP + 12;
 inline constexpr UINT WM_APP_OPEN_SETTINGS = WM_APP + 13;
 inline constexpr UINT WM_APP_OPEN_ABOUT = WM_APP + 14;
 inline constexpr UINT_PTR OVERLAY_ANIMATION_TIMER = 1;
+inline constexpr UINT_PTR KEY_LOGGER_FLUSH_TIMER = 2;
+inline constexpr UINT KEY_LOGGER_FLUSH_TIMER_INTERVAL_MS = 250;
 inline constexpr UINT OVERLAY_FADE_DURATION_MS = 300;
 inline constexpr UINT WM_APP_LLKEY = WM_APP + 15;

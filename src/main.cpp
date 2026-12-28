@@ -81,6 +81,7 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmd
     ShowWindow(hwnd, SW_HIDE);
     AddTrayIcon(hwnd);
     StartInputCapture(hwnd);
+    SetTimer(hwnd, KEY_LOGGER_FLUSH_TIMER, KEY_LOGGER_FLUSH_TIMER_INTERVAL_MS, nullptr);
 
     MSG msg;
     while (GetMessage(&msg, nullptr, 0, 0))
@@ -101,6 +102,7 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmd
     UnregisterHotkeys();
     StopInputCapture();
     KillTimer(hwnd, OVERLAY_ANIMATION_TIMER);
+    KillTimer(hwnd, KEY_LOGGER_FLUSH_TIMER);
     ShutdownKeyLogger(); // 新增：进程退出前关闭文件句柄
     CloseSettingsWindow();
     DestroyTrayMenuWindow();

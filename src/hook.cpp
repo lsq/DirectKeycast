@@ -121,12 +121,9 @@ void PulseOverlay()
 
 void UpdateMouseRawInput()
 {
-    if (!g_uiHwnd)
-    {
-        return;
-    }
-    const bool need = ::KeycastConfig.showMouse || IsTrayMenuVisible();
-    if (need == g_rawRegistered)
+    // Mouse input is always captured so the key log works independently of the
+    // "show mouse" overlay switch.
+    if (!g_uiHwnd || g_rawRegistered)
     {
         return;
     }
@@ -134,19 +131,11 @@ void UpdateMouseRawInput()
     RAWINPUTDEVICE rid{};
     rid.usUsagePage = 0x01;
     rid.usUsage = 0x02;
-    if (need)
-    {
-        rid.dwFlags = RIDEV_INPUTSINK;
-        rid.hwndTarget = g_uiHwnd;
-    }
-    else
-    {
-        rid.dwFlags = RIDEV_REMOVE;
-        rid.hwndTarget = nullptr;
-    }
+    rid.dwFlags = RIDEV_INPUTSINK;
+    rid.hwndTarget = g_uiHwnd;
     if (RegisterRawInputDevices(&rid, 1, sizeof(rid)))
     {
-        g_rawRegistered = need;
+        g_rawRegistered = true;
     }
 }
 
