@@ -30,12 +30,14 @@ void RegisterHotkeys()
 {
     ::ExitHotkeyRegistered = RegisterHotKey(nullptr, HOTKEY_ID_EXIT, HOTKEY_MODIFIERS, HOTKEY_VK_EXIT) != FALSE;
     ::ToggleHotkeyRegistered = RegisterHotKey(nullptr, HOTKEY_ID_TOGGLE, HOTKEY_MODIFIERS, HOTKEY_VK_TOGGLE) != FALSE;
+    ::ToggleLogHotkeyRegistered = RegisterHotKey(nullptr, HOTKEY_ID_TOGGLE_LOG, HOTKEY_MODIFIERS, HOTKEY_VK_TOGGLE_LOG) != FALSE;
 }
 
 void UnregisterHotkeys()
 {
     UnregisterHotKey(nullptr, HOTKEY_ID_EXIT);
     UnregisterHotKey(nullptr, HOTKEY_ID_TOGGLE);
+    UnregisterHotKey(nullptr, HOTKEY_ID_TOGGLE_LOG);
 }
 } // namespace
 
@@ -93,6 +95,11 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmd
         if (msg.message == WM_HOTKEY && msg.wParam == HOTKEY_ID_TOGGLE)
         {
             SetOverlayEnabled(!::KeycastConfig.enabled);
+            continue;
+        }
+        if (msg.message == WM_HOTKEY && msg.wParam == HOTKEY_ID_TOGGLE_LOG)
+        {
+            SetLogEnabled(!::KeycastConfig.logEnabled);
             continue;
         }
         TranslateMessage(&msg);

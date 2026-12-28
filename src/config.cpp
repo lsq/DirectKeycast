@@ -214,8 +214,9 @@ std::string BuildConfigText()
     out << "rows = " << c.rows << "\n";
     out << "# 浮层位置，可选：\"bottom-right\", \"bottom-left\", \"top-right\", \"top-left\"\n";
     out << "position = \"" << EscapeToml(wstring_to_string(c.position)) << "\"\n";
-    // BuildConfigText()
     out << "[logging]\n";
+    out << "# 是否记录按键与鼠标事件到日志文件\n";
+    out << "enabled = " << (c.logEnabled ? "true" : "false") << "\n";
     out << "# 日志文件位置：true=程序所在目录，false=配置文件所在目录\n";
     out << "log_to_exe_dir = " << (c.logToExeDir ? "true" : "false") << "\n";
     return out.str();
@@ -237,6 +238,7 @@ void ApplyParsed(const TomlTable &table)
     c.fadeMs = ClampInt(ParseInt(GetValue(table, "overlay", "fade_ms", "1500"), 1500), 300, 8000);
     c.rows = ClampInt(ParseInt(GetValue(table, "overlay", "rows", "1"), 1), 1, 5);
     c.position = ClampPosition(string_to_wstring(GetValue(table, "overlay", "position", "bottom-right")));
+    c.logEnabled = ParseBool(GetValue(table, "logging", "enabled", "true"), true);
     c.logToExeDir = ParseBool(GetValue(table, "logging", "log_to_exe_dir", "true"), true);
 }
 
@@ -369,6 +371,17 @@ void SetOverlayEnabled(bool enabled)
     ApplyConfigToRuntime();
 }
 
+void SetLogEnabled(bool enabled)
+{
+    if (::KeycastConfig.logEnabled == enabled)
+    {
+        return;
+    }
+    ::KeycastConfig.logEnabled = enabled;
+    SaveAppConfig();
+    ApplyConfigToRuntime();
+}
+
 bool SaveAppConfig()
 {
     const auto path = GetConfigFilePath();
@@ -401,7 +414,7 @@ void ApplyConfigToRuntime()
     RefreshTrayMenuTheme();
     RefreshSettingsWindow();
     UpdateMouseRawInput();
-    ReopenKeyLoggerIfPathChanged();
+    SyncKeyLoggerWithConfig();
 }
 
 const std::vector<std::wstring> &GetSystemFontFamilies()

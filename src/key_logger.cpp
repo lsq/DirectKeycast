@@ -1,7 +1,7 @@
 // src/key_logger.cpp
 #include "key_logger.h"
 #include "config.h"  // for GetLogFilePath()
-#include "globals.h" // for KeycastConfig.logToExeDir
+#include "globals.h" // for KeycastConfig logging settings
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -61,6 +61,16 @@ std::wstring Timestamp()
     return buf;
 }
 
+void CloseLogFile_Locked()
+{
+    if (g_logFile.is_open())
+    {
+        g_logFile.flush();
+        g_logFile.close();
+    }
+    g_pendingWrites = 0;
+}
+
 void OpenLogFile_Locked()
 {
     const auto path = GetLogFilePath(); // resolves exe-dir vs config-dir based on config
@@ -68,40 +78,44 @@ void OpenLogFile_Locked()
     {
         return; // already open at the right location
     }
-    if (g_logFile.is_open())
-    {
-        g_logFile.flush();
-        g_logFile.close();
-    }
+    CloseLogFile_Locked();
     g_currentLogPath = path;
-    g_pendingWrites = 0;
     g_lastFlush = std::chrono::steady_clock::now();
     g_logFile.clear();
     // Use a decently sized stream buffer so writes coalesce in memory before hitting disk.
     g_logFile.open(path, std::ios::app);
+}
+
+void SyncKeyLoggerWithConfig_Locked()
+{
+    if (!::KeycastConfig.logEnabled)
+    {
+        CloseLogFile_Locked();
+        return;
+    }
+    OpenLogFile_Locked();
 }
 } // namespace
 
 void InitKeyLogger()
 {
     std::lock_guard<std::mutex> lock(g_logMutex);
-    OpenLogFile_Locked();
+    SyncKeyLoggerWithConfig_Locked();
 }
 
 void ShutdownKeyLogger()
 {
     std::lock_guard<std::mutex> lock(g_logMutex);
-    if (g_logFile.is_open())
-    {
-        g_logFile.flush();
-        g_logFile.close();
-    }
-    g_pendingWrites = 0;
+    CloseLogFile_Locked();
 }
 
 void FlushKeyLoggerIfDue()
 {
     std::lock_guard<std::mutex> lock(g_logMutex);
+    if (!::KeycastConfig.logEnabled)
+    {
+        return;
+    }
     if (g_logFile.is_open() && g_pendingWrites > 0 && (std::chrono::steady_clock::now() - g_lastFlush) >= kFlushInterval)
     {
         g_logFile.flush();
@@ -110,16 +124,16 @@ void FlushKeyLoggerIfDue()
     }
 }
 
-// Call this whenever the "log location" setting changes at runtime (from settings UI).
-void ReopenKeyLoggerIfPathChanged()
+// Call this whenever the logging settings change at runtime (from settings UI or hotkey).
+void SyncKeyLoggerWithConfig()
 {
     std::lock_guard<std::mutex> lock(g_logMutex);
-    OpenLogFile_Locked();
+    SyncKeyLoggerWithConfig_Locked();
 }
 
 void LogKeyEvent(const std::wstring &text)
 {
-    if (text.empty())
+    if (text.empty() || !::KeycastConfig.logEnabled)
     {
         return;
     }

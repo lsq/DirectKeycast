@@ -12,6 +12,8 @@ void ApplyConfigToRuntime();
 void ResetAppConfig();
 // Shows/hides the key overlay, persisting the choice (tray menu, hotkey, settings).
 void SetOverlayEnabled(bool enabled);
+// Enables/disables key logging, persisting the choice (hotkey, settings).
+void SetLogEnabled(bool enabled);
 
 std::filesystem::path GetConfigDirectory();
 std::filesystem::path GetConfigFilePath();

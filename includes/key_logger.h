@@ -8,5 +8,5 @@ void ShutdownKeyLogger();
 void LogKeyEvent(const std::wstring &text);
 // Flushes buffered events once the 3 second flush interval has elapsed.
 void FlushKeyLoggerIfDue();
-// Reopens the log file if the configured log directory has changed.
-void ReopenKeyLoggerIfPathChanged();
+// Opens, closes, or reopens the log file to match KeycastConfig.logEnabled / logToExeDir.
+void SyncKeyLoggerWithConfig();

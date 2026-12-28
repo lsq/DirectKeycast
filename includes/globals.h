@@ -49,18 +49,22 @@ inline struct AppConfig
     bool showMouse = true;
     int fadeMs = 1500;
     int rows = 1;
-    bool logToExeDir = true; // true: exe 所在目录；false: 配置文件所在目录
+    bool logEnabled = true;   // 是否记录按键与鼠标事件到日志文件
+    bool logToExeDir = true;  // true: exe 所在目录；false: 配置文件所在目录
     std::wstring position = L"bottom-right";
 } KeycastConfig;
 
 // Global hotkeys (Ctrl + Alt + Shift + ...), registered in wWinMain.
 inline constexpr int HOTKEY_ID_EXIT = 1;
 inline constexpr int HOTKEY_ID_TOGGLE = 2;
+inline constexpr int HOTKEY_ID_TOGGLE_LOG = 3;
 inline constexpr UINT HOTKEY_MODIFIERS = MOD_CONTROL | MOD_ALT | MOD_SHIFT | MOD_NOREPEAT;
 inline constexpr UINT HOTKEY_VK_EXIT = VK_F12;
 inline constexpr UINT HOTKEY_VK_TOGGLE = VK_F11;
+inline constexpr UINT HOTKEY_VK_TOGGLE_LOG = VK_F10;
 inline bool ExitHotkeyRegistered = false;
 inline bool ToggleHotkeyRegistered = false;
+inline bool ToggleLogHotkeyRegistered = false;
 
 inline constexpr UINT WM_APP_HIDE_OVERLAY = WM_APP + 10;
 inline constexpr UINT WM_APP_SHOW_OVERLAY = WM_APP + 11;

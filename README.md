@@ -33,6 +33,7 @@ scoop update directkeycast
 | Hotkey | Action |
 | --- | --- |
 | `Ctrl + Alt + Shift + F11` | Show / hide the key overlay |
+| `Ctrl + Alt + Shift + F10` | Enable / disable key logging |
 | `Ctrl + Alt + Shift + F12` | Exit |
 
 To exit, use the tray menu, press `Ctrl + Alt + Shift + F12`, or end the process in Task Manager.

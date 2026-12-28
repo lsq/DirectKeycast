@@ -255,6 +255,7 @@ VisualPtr BuildShortcutPage()
     const std::wstring busy = L"快捷键已被其他程序占用，当前不可用";
     auto hotkeys = MakeSection({
         Row(L"显示 / 隐藏按键浮层", ::ToggleHotkeyRegistered ? L"" : busy, std::make_shared<dkui::KeyCaps>(std::vector<std::wstring>{L"Ctrl", L"Alt", L"Shift", L"F11"})),
+        Row(L"开启 / 关闭按键日志", ::ToggleLogHotkeyRegistered ? L"" : busy, std::make_shared<dkui::KeyCaps>(std::vector<std::wstring>{L"Ctrl", L"Alt", L"Shift", L"F10"})),
         Row(L"退出 DirectKeycast", ::ExitHotkeyRegistered ? L"" : busy, std::make_shared<dkui::KeyCaps>(std::vector<std::wstring>{L"Ctrl", L"Alt", L"Shift", L"F12"})),
     });
 
@@ -286,7 +287,7 @@ VisualPtr BuildAboutPage()
     auto introSection = std::make_shared<dkui::Section>(intro);
 
     auto files = MakeSection({
-        Row(L"日志保存在程序目录", L"开启：程序所在目录；关闭：配置文件所在目录（keycast_log.txt）", MakeToggle(&AppConfig::logToExeDir)),
+        Row(L"记录按键日志", L"记录按键与鼠标事件到 keycast_log.txt", MakeToggle(&AppConfig::logEnabled)),
         Row(L"配置文件", GetConfigFilePath().wstring(), MakeButton(L"打开", []() { OpenConfigFile(); })),
         Row(L"配置目录", GetConfigDirectory().wstring(), MakeButton(L"打开", []() { OpenConfigDirectory(); })),
         Row(L"恢复默认设置", L"将所有设置恢复为初始值",
